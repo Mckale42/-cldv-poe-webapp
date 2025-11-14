@@ -1,0 +1,57 @@
+@model WebApplication3.Models.Order
+
+@{
+    ViewData["Title"] = "Order Details";
+}
+
+<h1>Order #@Model.Id</h1>
+
+<p>
+    <strong>Date:</strong> @Model.CreatedDate <br />
+    <strong>Status:</strong>
+    @{
+        var status = Model.Status ?? "";
+        var badgeClass = status.ToUpper() switch
+        {
+            "PLACED"    => "bg-warning text-dark",
+            "PROCESSED" => "bg-success",
+            "CANCELLED" => "bg-danger",
+            _           => "bg-secondary"
+        };
+    }
+    <span class="badge @badgeClass">@Model.Status</span> <br />
+    <strong>Total:</strong> @Model.Total.ToString("C")
+</p>
+
+<h3>Items</h3>
+
+@if (Model.Items == null || !Model.Items.Any())
+{
+    <p>No items in this order.</p>
+}
+else
+{
+    <table class="table table-bordered">
+        <thead>
+        <tr>
+            <th>Product</th>
+            <th>Qty</th>
+            <th>Price</th>
+            <th>Line Total</th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var item in Model.Items)
+        {
+            <tr>
+                <td>@item.Product?.Name</td>
+                <td>@item.Quantity</td>
+                <td>@item.Price.ToString("C")</td>
+                <td>@(item.Quantity * item.Price).ToString("C")</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+
+<a class="btn btn-secondary" asp-action="Index">Back to My Orders</a>

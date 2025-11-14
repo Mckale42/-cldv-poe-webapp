@@ -1,0 +1,54 @@
+@model IEnumerable<WebApplication3.Models.Order>
+
+@{
+    ViewData["Title"] = "All Orders (Admin)";
+}
+
+<h1>All Orders</h1>
+
+@if (!Model.Any())
+{
+    <p>No orders yet.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+        <tr>
+            <th>Order #</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Total</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var order in Model)
+        {
+            <tr>
+                <td>@order.Id</td>
+                <td>@order.CreatedDate</td>
+                <td>
+                    @if (order.Status == "PROCESSED")
+                    {
+                        <span class="badge bg-success">Processed</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-warning text-dark">Placed</span>
+                    }
+                </td>
+                <td>@order.Total</td>
+                <td>
+                    <a class="btn btn-sm btn-outline-primary"
+                       asp-controller="AdminOrders"
+                       asp-action="Details"
+                       asp-route-id="@order.Id">
+                        View
+                    </a>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}

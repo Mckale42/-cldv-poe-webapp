@@ -1,0 +1,66 @@
+@model IEnumerable<WebApplication3.Models.Product>
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+
+@{
+    ViewData["Title"] = "Products";
+
+    var isSignedIn = SignInManager.IsSignedIn(User);
+    var isAdmin = isSignedIn && User.IsInRole("Admin");
+    var isCustomer = isSignedIn && User.IsInRole("Customer");
+}
+
+<h1>Products</h1>
+
+@if (!Model.Any())
+{
+    <p>No products found.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+        <tr>
+            <th>Name</th>
+            <th>Description</th>
+            <th>Price</th>
+            <th style="width: 200px;">Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Name</td>
+                <td>@item.Description</td>
+                <td>@item.Price.ToString("C")</td>
+                <td>
+                    @if (isCustomer)
+                    {
+                        <!-- ✅ Only CUSTOMERS can add to cart -->
+                        <form asp-controller="Cart" asp-action="Add" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="productId" value="@item.Id" />
+                            <button type="submit" class="btn btn-sm btn-primary">Add to cart</button>
+                        </form>
+                    }
+                    else if (!isSignedIn)
+                    {
+                        <!-- Guest – ask to login -->
+                        <a class="btn btn-sm btn-outline-secondary"
+                           asp-area="Identity"
+                           asp-page="/Account/Login">
+                            Login to buy
+                        </a>
+                    }
+                    else if (isAdmin)
+                    {
+                        <!-- Admin – read-only -->
+                        <span class="badge bg-secondary">Admin view only</span>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
